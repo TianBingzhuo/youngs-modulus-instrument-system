@@ -1,6 +1,12 @@
 # Young's Modulus Optical Measurement Instrument
 
-A Windows application for collecting linear-CCD data during a Young's modulus experiment. It displays the intensity curve, locates the dark region, records the applied load and optical width, and exports data for analysis.
+**The serial port just delivered 1,000 bytes. Is a new CCD trace ready?**
+
+One frame takes 3,648 bytes. [The maintenance test](tests/Maintenance.Tests/Program.cs#L18-L34) feeds the buffer 1,000, checks that it returns no frame, then sends the remaining 2,648 and verifies every byte in order. It also checks what happens when two frames arrive together. The [buffer](app/YoungsModuleTest/Maintenance/CcdFrameBuffer.cs) assumes a known frame boundary. The headerless stream gives it no automatic way to resynchronize after a lost byte.
+
+[中文说明](#中文说明) · [Read the test](tests/Maintenance.Tests/Program.cs) · [Try synthetic data](#without-hardware) · [Team roles](docs/contribution-scope.md)
+
+The Windows application plots intensity, locates the dark region, records the applied load and optical width, and exports readings for analysis. I helped develop the measurement method and designed the offline desktop workflow and prototype. Implementation involved substantial AI assistance.
 
 The instrument was our team entry, **Optical Improvement and Remote Pre-Lab Device for Young's Modulus Measurement**, in the 11th National Undergraduate Physics Experiment Competition (2025). It received **Third Prize**. The project explored both a folded optical path and a slit/laser/CCD measurement route.
 
@@ -16,6 +22,10 @@ The application is written in C# with WinUI 3. The Python examples were added la
 - **Understand the instrument:** read the [measurement principle](docs/physics-model.md) and browse the [project images](docs/visual-supplement.md).
 
 ### Without Hardware
+
+With the .NET 10 SDK, run `dotnet run --project tests/Maintenance.Tests/Maintenance.Tests.csproj` to check the production buffer and file handling on a computer without a CCD.
+
+#### Python examples
 
 Requires Python 3.10 or later; no third-party packages are needed.
 
@@ -93,6 +103,12 @@ Read [LICENSE_SCOPE.md](LICENSE_SCOPE.md) and [NOTICE](NOTICE) for the scope of 
 ---
 
 ## 中文说明
+
+**串口先送来 1,000 字节，能画一条新的 CCD 曲线了吗？**
+
+这台仪器的一帧有 3,648 字节。维护版的[小测试](tests/Maintenance.Tests/Program.cs#L18-L34)先确认此时取不到一帧，再送入余下 2,648 字节，逐个核对顺序。协议没有帧头，这套方法需要从正确边界开始接收。测试覆盖分批到达和一次收到两帧的情形，丢字节后的自动重同步仍是另一个问题。
+
+我参与了测量原理设计，负责线下上位机流程和原型设计，实现过程中有大量 AI 协作。[团队分工](docs/contribution-scope.md)列出了其他成员的工作。上面的测试属于后续软件维护，Python 示例使用合成数据。
 
 这是杨氏模量实验仪的 Windows 配套程序：从线阵 CCD 串口读取光强数据，显示波形和暗区边界，记录载荷与光学宽度，并导出数据。
 
