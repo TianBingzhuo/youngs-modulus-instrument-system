@@ -15,7 +15,7 @@ serial response
 
 The receive buffer holds at most four frames (14,592 bytes). Overflow is treated as an acquisition fault, not silently trimmed into a new frame. This limit is a software memory bound, not a statement about the vendor's packet format.
 
-The original rule uses the second and penultimate samples below a two-stage threshold. It does not fit a bright peak. The full rule, including fallbacks and its limitations, is in [C# pseudocode](csharp-implementation-pseudocode.md).
+Each polling cycle takes at most one frame. The app can drop that frame if a previous UI update is pending. With four or more qualifying samples, the detector takes the second and penultimate indices whose smoothed values are at or below the threshold. Those indices can span multiple dark regions. The full rule, including fallbacks and its limitations, is in [C# pseudocode](csharp-implementation-pseudocode.md).
 
 ## Measurement Points
 
@@ -26,7 +26,7 @@ The original rule uses the second and penultimate samples below a two-stage thre
 | `SerialNumber` | Position in the current measurement list. |
 | `AppliedForce` | Operator-entered load in kg, despite the historical field name. |
 | `IlluminatedLength` | Detected dark-region width in mm, despite the historical field name. |
-| `Timestamp`, `MaterialType` | Capture time and material label. |
+| `Timestamp`, `MaterialType` | Time of the Record action and current material label. Acquisition time and frame source are absent. |
 | `LeftBoundary`, `RightBoundary` | Pixel indices. |
 | `PixelLength` | Absolute boundary separation. |
 | `ActualLength` | Duplicate optical width in this record format; not automatically the wire elongation. |
@@ -39,13 +39,13 @@ The code sorts retained points by load, subtracts the first point as a baseline,
 
 The result is converted to GPa using the configured wire length and cross-sectional area. The original sign convention takes an absolute value, and the original IQR filtering is retained. These choices do not establish that a noisy or misaligned experiment is valid.
 
-The calculation can update `ExperimentRecord.YoungsModulus` internally. Numerical result display remains disabled in this edition. A public repository without measurement datasets does not mean the running application never stores a user's calculated values.
+A new experiment starts with a null modulus. On record updates the app saves a finite fit to `ExperimentRecord.YoungsModulus` in GPa, or null if no finite result exists. Parameter changes alone leave the file untouched. See the [fit equations and cutoffs](csharp-implementation-pseudocode.md#least-squares-calculation). Numerical result display remains disabled in this edition. A public repository without measurement datasets does not mean the running application never stores a user's calculated values.
 
 ## Saved Experiments
 
-`experiment_records.json` is a UTF-8 JSON array in the application's local data folder. Measurement lists are serialized inside the `measurementData` string, preserving the historical schema. Records are still matched by name; new names include a timestamp and random suffix to avoid same-second collisions.
+`experiment_records.json` is a UTF-8 JSON array in the application's local data folder. Measurement lists are serialized inside the `measurementData` string, preserving the historical schema. Saving replaces the first matching name or appends a record. A confirmed single-experiment deletion on Home removes every record with that name. New names include a timestamp and a random suffix.
 
-File reads and writes are limited to 32 MiB. Both pages use a process-local lock and same-directory temporary-file replacement. Invalid JSON is reported and left in place. This is not a database, a cross-process lock, or a guarantee against power-loss corruption.
+File reads and writes are limited to 32 MiB. Both pages use a process-local lock and same-directory temporary-file replacement. An invalid outer array blocks normal updates. The nested measurement list is checked when opening an experiment. The reader rejects lists above 10,000 rows, while the append handler imposes no corresponding count check. This is not a database, a cross-process lock, or a guarantee against power-loss corruption.
 
 The unused `SaveCompleteExperimentData()` method shows an intended fuller record format. Its photo encoder is unfinished, so its fields should not be read as proof of complete snapshot persistence.
 
@@ -53,7 +53,9 @@ The unused `SaveCompleteExperimentData()` method shows an intended fuller record
 
 CCD CSV uses the header `pixelIndex,intensity` or `像素索引,光强度`. It has exactly 3648 data rows, ordered indices 0..3647 and integer intensities 0..255. UTF-8 BOM and CRLF are accepted. Validation completes before the displayed frame changes.
 
-The TXT report contains the current measurement rows and interface text. It is not a complete restorable archive. Photographs are saved separately as JPEG files in the Windows Pictures library.
+Export writes the current raw frame after file selection. With no frame it produces only the header, which the importer rejects. Importing a CSV changes the frame while leaving existing measurement rows in place. A subsequent Record click can therefore mix imported and live samples.
+
+The TXT report copies measurement rows, current status, statistics, material and integration label. It copies the hidden result fields (`-- GPa` and `--`) without reading the saved modulus or running a new fit. The wire parameters are absent. Photographs are saved separately as JPEG files in the Windows Pictures library.
 
 ## Later Python Examples
 

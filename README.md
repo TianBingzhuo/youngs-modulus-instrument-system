@@ -4,7 +4,7 @@
 
 One frame takes 3,648 bytes. [The maintenance test](tests/Maintenance.Tests/Program.cs#L18-L34) feeds the buffer 1,000, checks that it returns no frame, then sends the remaining 2,648 and verifies every byte in order. It also checks what happens when two frames arrive together. The [buffer](app/YoungsModuleTest/Maintenance/CcdFrameBuffer.cs) assumes a known frame boundary. The headerless stream gives it no automatic way to resynchronize after a lost byte.
 
-[中文说明](#中文说明) · [Read the test](tests/Maintenance.Tests/Program.cs) · [Try synthetic data](#without-hardware) · [Team roles](docs/contribution-scope.md)
+[中文说明](#中文说明) · [Read the test](tests/Maintenance.Tests/Program.cs) · [Trace a frame](docs/csharp-implementation-pseudocode.md) · [Try synthetic data](#without-hardware) · [Team roles](docs/contribution-scope.md)
 
 The Windows application plots intensity, locates the dark region, records the applied load and optical width, and exports readings for analysis. I helped develop the measurement method and designed the offline desktop workflow and prototype. Implementation involved substantial AI assistance.
 
@@ -60,6 +60,8 @@ The title-bar stop button **stops and locks software CCD acquisition**. It is no
 
 The Theory, Calibration and System Check pages are placeholders. The least-squares calculation remains in the source, but its numerical result display is disabled in this edition. Camera photographs are saved separately; complete photo-and-parameter restoration from experiment records is unfinished.
 
+Before recording, verify that the displayed trace belongs to the current load. The last trace survives a stop and can also come from an imported file. The TXT report copies the interface labels, including placeholders, even when the saved JSON holds a fitted value.
+
 The measurement rule and default parameters come from a particular optical setup. Check the waveform and calibrate your own instrument before interpreting a width as wire deformation.
 
 ## Project Documents
@@ -78,6 +80,7 @@ For what the current code actually implements, use the Markdown guide. [Maintena
 |---|---|
 | `a3abf30` (2026-05-22) | First public repository snapshot. |
 | `3a8a006` (2026-07-17) | Last published version before the September maintenance changes. |
+| `64a4f33` (2026-09-08) | Source used in the [acquisition and fitting walkthrough](docs/csharp-implementation-pseudocode.md). |
 | `main` | Maintained code, tests and operating documentation. |
 
 Earlier versions remain in the Git history. Use the hosting platform's commit history to browse a snapshot or inspect a change, or run `git diff 3a8a006 HEAD` locally to compare the pre-maintenance version with your checkout. See [maintenance notes](docs/maintenance.md) for the scope and test results of the September changes.
@@ -104,6 +107,8 @@ Read [LICENSE_SCOPE.md](LICENSE_SCOPE.md) and [NOTICE](NOTICE) for the scope of 
 
 ## 中文说明
 
+[从串口到拟合的逐步伪代码](docs/csharp-implementation-pseudocode.md#中文导读) · [测量与文件格式](docs/measurement-data-flow.md) · [操作说明](docs/software-operation-guide.md)
+
 **串口先送来 1,000 字节，能画一条新的 CCD 曲线了吗？**
 
 这台仪器的一帧有 3,648 字节。维护版的[小测试](tests/Maintenance.Tests/Program.cs#L18-L34)先确认此时取不到一帧，再送入余下 2,648 字节，逐个核对顺序。协议没有帧头，这套方法需要从正确边界开始接收。测试覆盖分批到达和一次收到两帧的情形，丢字节后的自动重同步仍是另一个问题。
@@ -117,6 +122,8 @@ Read [LICENSE_SCOPE.md](LICENSE_SCOPE.md) and [NOTICE](NOTICE) for the scope of 
 **没有设备也可以先试。** 上面的 Python 命令只需要标准库，会生成一帧合成暗区信号，按 C# 的平滑和阈值规则计算边界。它是后加的讲解示例，不是比赛时的控制程序，也不包含实测结果。
 
 **连接设备前先读[操作说明](docs/software-operation-guide.md)。** 软件停止按钮只停止并锁定 CCD 采集，不负责设备断电、机械卸载或硬件复位。解除锁定后还需要手动开始采集。
+
+**记录前请先确认曲线与本次载荷相符。** 停止采集后旧帧仍在，也可以导入离线帧。即使 JSON 中已保存拟合值，TXT 仍会复制界面的占位文字。
 
 目前原理、校准和系统体检页面仍为预留页；拟合计算保留，但这一版没有开启数值结果显示。原始 Word/PPT 原样保留，当前实现以 Markdown 说明和源码为准。运行条件与验证范围见[兼容性说明](docs/compatibility.md)，后续修复见[维护记录](docs/maintenance.md)。
 

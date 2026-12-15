@@ -16,9 +16,9 @@ The original team Word/PPT files and images are unchanged. Team contributions, t
 
 ### Application Changes
 
-- CCD collection now keeps and awaits its background task. Stop clears buffered input and invalidates queued frame updates; leaving the page closes its device resources.
+- CCD collection now keeps and awaits its background task. Stop clears the software FIFO and invalidates queued frame updates. The last displayed trace remains. Leaving the page starts device cleanup.
 - Serial open/close and collection start/stop are serialized. The receiver uses the actual number of bytes returned by `Read()` and bounds the buffer to four frames.
-- Write failures, receive failures and overflow stop acquisition with a visible error. Delayed faults from an older run do not close a newer run.
+- Write failures, receive failures and overflow post faults to the UI for cleanup and reporting. The posted handler checks the acquisition generation. Its delivery depends on the dispatcher accepting the request.
 - The title-bar control is described and implemented as a software acquisition lock. The hardware stop/reset hooks remain unimplemented. Unlocking never starts collection automatically.
 - Integration time is applied on the next explicit Start rather than sent during selection changes.
 - CSV import validates a complete bounded frame before changing the displayed data. Invalid UTF-8, indices, intensities and row counts are rejected.

@@ -28,6 +28,8 @@ loading force
   -> uncertainty and fitting-quality analysis
 ```
 
+This chain describes the team's design. In the maintained Windows application the [fit](csharp-implementation-pseudocode.md#least-squares-calculation) can update a saved modulus. The result panels are hidden. The [uncertainty example](../simulations/uncertainty_budget.py) is a later, independent single-point calculation with synthetic inputs.
+
 ## Mechanical Structure
 
 The instrument uses an aluminum-profile triangular frame as the main support. The wire is fixed by customized clamps, and the loading process is stabilized by a pulley-based mechanism instead of direct weight loading. This structure was meant to reduce wire shaking and improve repeatability -- and in practice, the difference was quite noticeable compared to the original setup.
@@ -106,6 +108,8 @@ loading force
   -> Young's modulus calculation
   -> uncertainty and fitting-quality analysis
 ```
+
+上图为团队设计的测量流程。维护版 Windows 程序的[拟合计算](csharp-implementation-pseudocode.md#least-squares-calculation)可以更新记录中的模量，结果面板仍隐藏。[不确定度示例](../simulations/uncertainty_budget.py)是后来用合成数据单独编写的单点计算，未接入上位机。
 
 ## 机械结构
 

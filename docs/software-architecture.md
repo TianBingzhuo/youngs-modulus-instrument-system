@@ -23,7 +23,7 @@ The image comes from the original project materials. Labels and stop behavior in
 
 ## Acquisition Lifetime
 
-Selecting a port opens it. Starting acquisition sends the selected integration-time command and then polls with `0xA2`. A receive callback reads actual bytes into a bounded frame buffer. Complete frames are dispatched to the UI for analysis and plotting.
+Selecting a port opens it. Starting acquisition sends the selected integration-time command and then polls with `0xA2`. A receive callback reads actual bytes into a bounded frame buffer. Each poll waits 100 ms after the request, tries to take one frame and waits 200 ms. A quiet port can leave the loop running indefinitely. The app removes a complete frame from the FIFO before reserving the UI slot. If that slot is busy or posting fails, the frame is lost. See [frame dispatch](csharp-implementation-pseudocode.md#frame-dispatch).
 
 Three synchronization boundaries have different purposes:
 
@@ -31,7 +31,9 @@ Three synchronization boundaries have different purposes:
 - `_collectionGate` serializes starting and stopping the polling task.
 - `_portGate` protects the live port, receive callback and cancellation source.
 
-Closing detaches the event handler and releases the port lock before disposing the serial port. The polling task is retained and awaited on stop. UI callbacks carry an acquisition generation number, so a callback from a stopped run cannot repaint a newer run.
+Closing detaches the event handler and releases the port lock before disposing the serial port. Stop cancels and awaits the retained polling task and clears the FIFO. The UI retains the last displayed frame. Start discards pending serial input. UI callbacks carry an acquisition generation number, so a callback from a stopped run cannot repaint a newer run.
+
+Generation numbers identify software runs. The incoming byte stream carries no comparable identifier. A posted fault for a stale generation is ignored. The fault handler relies on UI dispatch, and the code does not check whether that post succeeded.
 
 Leaving the page starts cleanup. Closing the window cancels that close request long enough to clean up the current experiment page, then closes the window. This is resource management, not a hard real-time stop guarantee.
 

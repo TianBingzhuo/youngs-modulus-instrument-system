@@ -2,7 +2,7 @@
 
 This guide describes the maintained C# application. The original [程序操作.docx](source-materials/程序操作.docx) is retained as a historical project document; some features described there were planned but are not implemented.
 
-**The title-bar stop button is a software acquisition lock, not a physical emergency stop.** It cancels CCD polling and prevents new acquisition, data recording and CSV import. It does not remove power, unload the wire, stop the camera or reset hardware. Unlocking requires an explicit new Start action.
+**The title-bar stop button is a software acquisition lock, not a physical emergency stop.** It cancels CCD polling and prevents new acquisition, data recording and CSV import. It does not remove power, unload the wire, stop the camera or reset hardware. Click the title-bar button again to unlock, then start acquisition separately.
 
 The rest of this guide uses the Chinese labels shown by the application.
 
@@ -20,19 +20,21 @@ The rest of this guide uses the Chinese labels shown by the application.
 python simulations/simulated_ccd_reader.py --csv synthetic-ccd.csv
 ```
 
-进入“实验中心”，在未采集、未锁定的状态下点击“导入实验数据”，选择这个 CSV。程序会显示合成波形、边界和宽度。它可以用来熟悉界面，不应作为实验结果提交。
+进入“实验中心”，在未采集、未锁定且无输入故障的状态下点击“导入历史数据”，选择这个 CSV。程序会显示合成波形、边界和宽度。它可以用来熟悉界面，不应作为实验结果提交。
 
-CSV 必须是 UTF-8 文本，首行为 `pixelIndex,intensity` 或 `像素索引,光强度`，随后恰好 3648 行。索引按 0 到 3647 排列，光强为 0 到 255 的整数。最大文件大小为 128 KiB。格式不正确时保留当前波形并提示错误。
+CSV 必须是 UTF-8 文本，首行为 `pixelIndex,intensity` 或 `像素索引,光强度`，随后恰好 3648 行。索引按 0 到 3647 排列，光强为 0 到 255 的整数。支持 UTF-8 BOM 和末尾空行。最大文件大小为 128 KiB。程序在读文件前后检查页面状态，若期间开始采集或锁定，可能不会应用新帧。格式不正确时保留当前波形并提示错误。
 
 ## 采集 CCD 波形
 
-1. 刷新串口列表，选择 CCD 实际使用的端口。
+1. 刷新串口列表，选择 CCD 实际使用的端口，程序会尝试打开它。
 2. 选择积分时间。修改值在下一次点击“开始采集”时发送，采集中不可修改。
 3. 点击“开始采集”，观察光强曲线和暗区边界。
 4. 需要调整积分时间时，先停止采集，再修改并重新开始。
 5. 波形稳定后再记录测量。边界落在明显错误的位置时，先检查光路、接线和曝光，不要只看程序给出的宽度。
 
-“停止采集”取消轮询并清理待处理数据。页面切换会关闭该页的串口与摄像头。串口读写失败或缓存溢出时，程序停止采集并提示重新连接。
+启动时先发一次积分时间指令。此后每轮发送 `0xA2`，等 100 ms，最多取一帧，再等 200 ms。等待时间不能用来推算固定帧率。缓存最多容纳 14,592 字节。界面忙时，取出的帧可能被丢弃。
+
+“停止采集”取消轮询并清空软件队列，屏幕上保留最近一帧。再次启动时会丢弃串口输入缓存中的旧数据。切换页面会启动串口与摄像头清理。串口读写失败或缓存溢出时，程序尝试通知界面处理故障并提示重连。设备不返回数据时也可能一直没有报错。
 
 原协议没有在本程序中实现帧头、校验和或丢字节重同步。重新连接也不能证明物理信号已经恢复正确，仍需检查波形。
 
@@ -40,13 +42,17 @@ CSV 必须是 UTF-8 文本，首行为 `pixelIndex,intensity` 或 `像素索引,
 
 在“钢丝参数”中填写直径、有效长度和 CCD 到钢丝的比例系数。直径和长度使用毫米。比例系数默认 0.343，是原装置的几何参数，不是所有装置通用的标定值。
 
-载荷输入使用 **kg**。源码的历史字段名叫 `AppliedForce`，拟合时才乘以 9.8 换算成 N。没有接入力传感器自动读取载荷。
+载荷输入框允许 **0 到 100 kg**。源码的历史字段名叫 `AppliedForce`，拟合时才乘以 9.8 换算成 N。没有接入力传感器自动读取载荷。
 
 输入载荷后点击“记录数据”。每条记录包含载荷、光学宽度、左右边界、材料和时间。全平、全黑等没有明暗变化的波形不能记作有效测量。其他噪声、错位或失焦仍需要人工判断。
 
+**记录使用点击时的波形。** 既不要求串口正在采集，也不检查是否重复记录同一帧。时间戳是点击时间。导入 CSV 不会清空测量列表，行内也没有来源标记，试用合成数据请单独建实验。
+
 数据保存到应用本地数据目录的 `experiment_records.json`。保存失败时会显示“未保存”，内存中的数据仍在，但不能当作已经写入磁盘。首页读取文件失败时不再自动生成示例记录，也不会用空列表覆盖损坏的文件。
 
-**钢丝参数仍保存在应用设置中，不是每条记录独立保存。** 打开旧记录或继续追加前，需要核对当前参数。至少两个有效点可进入源码中的拟合计算，但这一版没有开启杨氏模量和拟合质量的数值显示。
+删除测量行或清空列表后，程序会尝试更新当前记录。写盘失败时不会撤销内存里的改动。清空测量列表仍保留实验条目。删除整个实验要在首页确认。记录文件上限为 32 MiB。打开单个实验时最多接受 10,000 行测量，追加测量时没有对应的行数检查。
+
+**钢丝参数保存在应用设置中。** 打开旧记录或继续追加前，需要核对当前参数。至少两个有效点可进入源码中的拟合计算，但这一版没有开启杨氏模量和拟合质量的数值显示。
 
 ## 拍照与导出
 
@@ -56,11 +62,13 @@ CSV 必须是 UTF-8 文本，首行为 `pixelIndex,intensity` 或 `像素索引,
 
 | 按钮 | 文件 | 内容 |
 |---|---|---|
-| 导出CCD数据 | CSV | 当前帧的像素索引和原始光强值。 |
-| 保存实验报告 | TXT | 当前测量记录、界面参数与统计文本。 |
-| 导入实验数据 | CSV | 单帧 CCD 数据，不是整个实验档案。 |
+| 导出CCD数据 | CSV | 选定文件时的像素索引和原始光强值。没有波形时只写表头，无法再导入。 |
+| 保存实验报告 | TXT | 材料、积分时间选项、测量行和当前统计及状态文本。载荷保留一位小数，光学宽度保留三位小数。 |
+| 导入历史数据 | CSV | 单帧 CCD 数据，不是整个实验档案。 |
 
-报告不是完整的参数备份，也不保证包含拟合数值。原代码中的 `SaveCompleteExperimentData()` 未接入保存流程，`ConvertBitmapToBase64()` 仍返回空字符串。照片、完整 CCD 帧和所有设备设置不能依赖 JSON 实验记录自动恢复。
+TXT 不包含钢丝几何参数。统计可能来自最后一次记录之后的新帧。报告中的模量与拟合质量取自隐藏控件，仍可显示 `-- GPa` 和 `--`，不会读取 JSON 中已保存的拟合结果。
+
+原代码中的 `SaveCompleteExperimentData()` 未接入保存流程，`ConvertBitmapToBase64()` 仍返回空字符串。照片、完整 CCD 帧和所有设备设置不能依赖 JSON 实验记录自动恢复。
 
 ## 软件停止与恢复
 
