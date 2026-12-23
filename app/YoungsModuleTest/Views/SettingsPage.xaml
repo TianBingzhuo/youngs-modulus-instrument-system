@@ -118,7 +118,7 @@
 
                             <!-- 许可证信息 -->
                             <StackPanel Margin="0,0,0,0">
-                                <TextBlock Text="开源许可" 
+                                <TextBlock Text="许可范围"
                                            FontSize="14" 
                                            FontWeight="SemiBold" 
                                            Margin="0,0,0,8"/>
@@ -126,12 +126,12 @@
                                            FontSize="12" 
                                            Foreground="{ThemeResource TextFillColorSecondaryBrush}"
                                            LineHeight="18">
-                                    <Run Text="本程序以Apache License 2.0开源。"/><LineBreak/>
-                                    <Run Text="完整许可证随本软件的工程携带，也可以在"/>
-                                    <Hyperlink NavigateUri="https://www.apache.org/licenses/LICENSE-2.0">
-                                        <Run Text="https://www.apache.org/licenses/LICENSE-2.0"/>
+                                    <Run Text="指定的自有离线程序代码采用 MITNC-1.0。其他材料按各自的许可使用。"/><LineBreak/>
+                                    <Run Text="查看"/>
+                                    <Hyperlink NavigateUri="https://github.com/TianBingzhuo/youngs-modulus-instrument-system/blob/release-2026.12.23/LICENSE_SCOPE.md">
+                                        <Run Text="本版许可范围与全文"/>
                                     </Hyperlink>
-                                    <Run Text="获取。"/>
+                                    <Run Text="。"/>
                                 </TextBlock>
                             </StackPanel>
                         </StackPanel>

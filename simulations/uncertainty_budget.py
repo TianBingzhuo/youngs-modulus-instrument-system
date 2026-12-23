@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: Apache-2.0
+# SPDX-License-Identifier: LicenseRef-MITNC-1.0
 """Synthetic single-point uncertainty example, independent of the C# fit."""
 
 from __future__ import annotations

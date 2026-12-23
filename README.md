@@ -1,5 +1,9 @@
 # Young's Modulus Optical Measurement Instrument
 
+> **许可证变更 · MITNC-1.0**　从本版起，指定离线 C# 程序、教学仿真和维护测试中的自有实现由 Apache-2.0 调整为 MITNC-1.0。本次变更不含团队成果、历史报告和提取图文、其他贡献者的代码、厂商文件及图标。 [许可全文](LICENSES/LicenseRef-MITNC-1.0.txt) · [范围清单](LICENSE_SCOPE.md)
+>
+> **Licence change · MITNC-1.0**  This release changes the licence from Apache-2.0 to MITNC-1.0 for the maintainer’s implementation in the listed offline C# application, teaching simulation and tests. This change excludes team materials, reports and extracted content, other contributors’ code, vendor files and icons. [Licence](LICENSES/LicenseRef-MITNC-1.0.txt) · [Scope](LICENSE_SCOPE.md)
+
 **The serial port just delivered 1,000 bytes. Is a new CCD trace ready?**
 
 One frame takes 3,648 bytes. [The maintenance test](tests/Maintenance.Tests/Program.cs#L18-L34) feeds the buffer 1,000, checks that it returns no frame, then sends the remaining 2,648 and verifies every byte in order. It also checks what happens when two frames arrive together. The [buffer](app/YoungsModuleTest/Maintenance/CcdFrameBuffer.cs) assumes a known frame boundary. The headerless stream gives it no automatic way to resynchronize after a lost byte.
