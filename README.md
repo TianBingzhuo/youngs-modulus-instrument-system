@@ -99,6 +99,10 @@ The project was completed under the guidance of 吴建海 and 宇霄.
 | 郭智美 | Measurement-principle design and data processing. |
 | 赵思梦 | Measurement-principle design and data processing. |
 
+## Maintenance and contributions
+
+The maintainer has limited time and uses AI tools for maintenance and occasional refactoring. Bug reports, fixes, tests, documentation and other useful improvements are welcome through issues and pull requests. The maintainer aims to review contributions and prioritize changes that fit the project and are easy to verify. Tests and improvements to the maintained version are welcome. Separate simulations, software tests and hardware results, and preserve the original reports and team credits. There is no fixed review or release schedule, and not every pull request can be merged.
+
 ## License
 
 Read [LICENSE_SCOPE.md](LICENSE_SCOPE.md) and [NOTICE](NOTICE) for the scope of Apache-2.0 and team-owned materials. Third-party CCD tools and drivers keep their own terms; see [vendor tools](docs/vendor-tooling-notes.md).
@@ -128,3 +132,7 @@ Read [LICENSE_SCOPE.md](LICENSE_SCOPE.md) and [NOTICE](NOTICE) for the scope of 
 目前原理、校准和系统体检页面仍为预留页；拟合计算保留，但这一版没有开启数值结果显示。原始 Word/PPT 原样保留，当前实现以 Markdown 说明和源码为准。运行条件与验证范围见[兼容性说明](docs/compatibility.md)，后续修复见[维护记录](docs/maintenance.md)。
 
 **旧版本保留在 Git 历史中。** 在平台的提交记录中可以查看首次公开版本 `a3abf30`、此次维护前的版本 `3a8a006`，以及后续修复的 diff；本地也可以用 `git diff 3a8a006 HEAD` 比较。无需另外保存一份旧代码。“首次公开”指仓库第一次发布时的内容，不等同于未经整理的比赛原件；使用设备时请以当前操作说明为准。
+
+## 维护与贡献
+
+维护者时间有限，会借助 AI 工具按需维护和重构。欢迎通过 Issue 反馈问题，也欢迎提交修复、测试、文档等改进 PR。维护者会尽量审阅，优先合并符合项目方向、便于验证的改进。请将改动限定在维护版。请区分仿真、软件测试和实机结果，并保留历史报告及团队署名。回复和发布没有固定时间，也无法保证每个 PR 都会合并。
